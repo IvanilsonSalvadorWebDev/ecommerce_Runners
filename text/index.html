@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" integrity="..." crossorigin="anonymous" />
+    <title>Document</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap');
+        body{
+            font-family: 'Fredoka', sans-serif;
+            background-color:#f0f0f0;
+            margin:0;
+            padding:20px;
+        }
+        /* Tailwind 'stone' palette variables (v3) */
+        :root{
+            --stone-50: #fafaf9;
+            --stone-100: #f5f5f4;
+            --stone-200: #e7e5e4;
+            --stone-300: #d6d3d1;
+            --stone-400: #a8a29e;
+            --stone-500: #78716c;
+            --stone-600: #57534e;
+            --stone-700: #44403c;
+            --stone-800: #292524;
+            --stone-900: #1c1917;
+        }
+
+        /* --- Search component using only the stone palette --- */
+
+        .search-wrapper{
+            position:relative;
+            max-width:600px;
+            margin:20px auto;
+        }
+
+        .search-input-container{
+            display:flex;
+            align-items:center;
+            padding:10px 15px;
+            border-radius:12px;
+            background-color:var(--stone-50);
+            box-shadow:0 4px 15px rgba(0,0,0,0.08);
+            border:1px solid var(--stone-100);
+        }
+
+/* Style the entire scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+/* Style the scrollbar track */
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+/* Style the scrollbar thumb */
+::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 5px; /* Add rounded corners to the thumb */
+}
+
+/* Style the scrollbar thumb on hover */
+::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+        .search-icon, .filter-icon{color:var(--stone-600);font-size:1.1em;margin-right:10px}
+
+        #searchInput{
+            flex-grow:1;border:none;outline:none;font-size:16px;padding:5px 0;color:var(--stone-900);background:transparent
+        }
+
+        .filter-button{background:none;border:none;cursor:pointer;padding:5px;margin-left:10px;color:var(--stone-700);transition:color .2s}
+        .filter-button:hover{color:var(--stone-600)}
+
+        /* Suggestions box */
+        .suggestions-box{
+            position:absolute;width:100%;max-height:400px;overflow-y:auto;background-color:var(--stone-100);border-radius:12px;box-shadow:0 8px 25px rgba(0,0,0,0.12);margin-top:10px;z-index:100;padding:10px 0;display:none
+        }
+
+        .suggestion-section{padding:0 15px}
+
+        .section-title{font-size:.9em;font-weight:600;color:var(--stone-600);margin:10px 0 5px;padding-left:5px;border-bottom:1px solid var(--stone-200);padding-bottom:5px}
+
+        .suggestion-item{display:flex;align-items:center;justify-content:space-between;padding:10px 15px;cursor:pointer;transition:background-color .2s;border-radius:8px}
+        .suggestion-item:hover{background-color:rgba(214,211,209,0.08)} /* based on --stone-300 */
+
+        .product-info{flex-grow:1}
+        .name{margin:0;font-size:1em;color:var(--stone-700);font-weight:700}
+        .details{margin:2px 0 0;font-size:.8em;color:var(--stone-500)}
+        .price{font-weight:700;color:var(--stone-700);font-size:1em;margin-left:20px}
+
+        /* Filter panel */
+        .filter-panel{position:absolute;right:0;top:60px;width:250px;background-color:var(--stone-50);padding:15px;border-radius:12px;box-shadow:0 8px 25px rgba(0,0,0,0.12);z-index:101;display:none}
+        .filter-panel h4{margin-top:0;padding-bottom:5px;border-bottom:1px solid var(--stone-200);color:var(--stone-700)}
+        .filter-panel label{display:block;margin-top:10px;margin-bottom:5px;font-size:.9em;font-weight:600;color:var(--stone-600)}
+        .filter-input{width:100%;padding:8px;margin-bottom:10px;border:1px solid var(--stone-200);border-radius:6px;box-sizing:border-box;background:var(--stone-50);color:var(--stone-900)}
+        .filter-panel hr{border:0;border-top:1px solid var(--stone-200);margin:15px 0}
+    </style>
+</head>
+<body>
+    <div class="search-wrapper">
+    <div class="search-input-container">
+        <i class="fas fa-search search-icon"></i>
+        
+        <input 
+            type="text" 
+            id="searchInput" 
+            placeholder="Pesquisar produtos (ex: Tênis, Camiseta)..." 
+            autocomplete="off"
+        >
+        
+        <button id="filterButton" class="filter-button" title="Filtros Avançados">
+            <i class="fas fa-sliders-h filter-icon"></i>
+        </button>
+    </div>
+
+    <div id="suggestionsBox" class="suggestions-box">
+        </div>
+
+    <div id="filterPanel" class="filter-panel">
+        <h4>Refinar sua Busca</h4>
+        
+        <label for="categorySelect">Categoria:</label>
+        <select id="categorySelect" class="filter-input">
+            <option value="">Todas</option>
+            <option value="Calçados">Calçados</option>
+            <option value="Vestuário">Vestuário</option>
+            <option value="Acessórios">Acessórios</option>
+        </select>
+        <hr>
+
+        <label for="minPriceInput">Preço Mínimo (R$):</label>
+        <input type="number" id="minPriceInput" class="filter-input" value="0" min="0">
+
+        <label for="maxPriceInput">Preço Máximo (R$):</label>
+        <input type="number" id="maxPriceInput" class="filter-input" value="9999" min="0">
+        <hr>
+
+        <label for="brandSelect">Marca:</label>
+        <select id="brandSelect" class="filter-input">
+            <option value="">Todas</option>
+            <option value="SportMax">SportMax</option>
+            <option value="GymFlex">GymFlex</option>
+            <option value="RunFast">RunFast</option>
+        </select>
+        
+        </div>
+</div>
+
+<script src="./script.js"></script>
+
+</div>
+</body>
+</html>
