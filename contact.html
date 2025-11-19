@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Contato | Sua Empresa</title>
+    <link rel="stylesheet" href="styles.css"> 
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    
+    <style>
+        /* Ajustes de layout para formulários e grids */
+        .contact-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            margin-top: 20px;
+        }
+
+        /* Informações de Contato / Aside */
+        .contact-info {
+            background: var(--surface); /* Usa a cor de superfície do seu root */
+            padding: 2rem;
+            border-radius: 8px;
+            height: fit-content;
+        }
+        .contact-info h2 {
+            margin-top: 0;
+            color: var(--stone-900);
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+            color: var(--stone-700);
+        }
+        .info-item i {
+            font-size: 1.5rem;
+            color: var(--accent);
+            flex-shrink: 0;
+        }
+        .info-item p {
+            margin: 0;
+            font-weight: 400;
+        }
+        .social-links {
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px solid var(--stone-300);
+        }
+        .social-links a {
+            font-size: 1.8rem;
+            margin-right: 15px;
+            color: var(--stone-500);
+            transition: color 0.2s;
+        }
+        .social-links a:hover {
+            color: var(--accent);
+        }
+
+        /* Formulário de Contato */
+        .contact-form-section {
+            background: var(--bg);
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .contact-form-section h2 {
+            font-size: 2rem;
+            margin-top: 0;
+            color: var(--stone-800);
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--stone-700);
+        }
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--stone-300);
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-family: inherit;
+            font-size: 1rem;
+            background: var(--stone-50);
+            color: var(--stone-900);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-control:focus {
+            border-color: var(--accent);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(191,255,0,0.2);
+        }
+        textarea.form-control {
+            resize: vertical;
+            min-height: 150px;
+        }
+        .submit-btn {
+            background: var(--accent);
+            color: var(--stone-900);
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .submit-btn:hover {
+            background: #aaff00;
+        }
+
+        /* Localização (Mapa) */
+        .location-section {
+            margin-top: var(--gap);
+        }
+        .map-placeholder {
+            width: 100%;
+            height: 350px;
+            background: var(--stone-200);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: var(--stone-600);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            margin-top: 1rem;
+        }
+
+        /* Desktop Layout */
+        @media (min-width: 900px) {
+             /* Remove aside e centraliza o conteúdo principal */
+            .site {
+                grid-template-columns: 1fr; 
+                grid-template-areas:
+                    "header"
+                    "main"
+                    "footer";
+            }
+            .site__aside {
+                display: none; 
+            }
+            .site__main {
+                 max-width: 1200px;
+                 margin-left: auto;
+                 margin-right: auto;
+            }
+
+            /* Organiza o conteúdo em duas colunas */
+            .contact-content {
+                grid-template-columns: 1fr 400px; /* Formulário maior, Info lateral */
+            }
+            .contact-form-section {
+                grid-column: 1 / 2;
+            }
+            .contact-info {
+                grid-column: 2 / 3;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="site">
+        <header class="site__header" role="banner">
+            <nav class="nav" role="navigation" aria-label="Main navigation">
+                <div class="nav__left">
+                    <a href="/" class="logo" aria-label="Shop home">
+                        <img class="logo__img" src="./assets/img/logo.jpg" alt="ShopLogo">
+                    </a>
+                </div>
+
+                <button class="nav__burger" aria-label="Toggle menu" aria-expanded="false">
+                    <span class="burger__bar"></span>
+                    <span class="burger__bar"></span>
+                    <span class="burger__bar"></span>
+                </button>
+
+                <div class="nav__center">
+                    <div class="search" style="flex:1; min-width:0; width:100%;">
+                        <input type="search" id="searchInput" name="q" placeholder="Pesquisar produtos..." autocomplete="off" class="search__input">
+                        <button type="submit" class="search__btn" aria-label="Pesquisar">
+                            <i class="bi bi-search" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+                 
+                <div class="nav__actions">
+                    <ul class="nav__links">
+                        <li><a href="#" class="nav__link">Home</a></li>
+                        <li><a href="#" class="nav__link">Products</a></li>
+                        <li><a href="#" class="nav__link">About</a></li>
+                        <li><a href="#" class="nav__link nav__link--active" style="color: var(--accent); font-weight: 700;"><strong>Contact</strong></a></li>
+                    </ul>
+
+                    <div class="nav__icons">
+                        <button class="icon btn--notif" aria-label="Notifications">
+                            <span class="icon__emoji"><i class="bi bi-bell"></i></span>
+                            <span class="badge">3</span>
+                        </button>
+
+                        <button class="icon btn--cart" aria-label="Cart">
+                            <span class="icon__emoji"><i class="bi bi-cart3"></i></span>
+                            <span class="badge">2</span>
+                        </button>
+                        
+                         <button class="theme-toggle" aria-label="Toggle dark mode">
+                            <i class="bi bi-sun" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+            </nav>
+        </header>
+        
+        <main class="site__main" role="main">
+            <header class="about-hero" style="padding: 2rem 1rem;">
+                <h1>Fale Conosco</h1>
+                <p>Tire suas dúvidas, faça sugestões ou solicite suporte. Nossa equipe está pronta para ajudar.</p>
+            </header>
+
+            <div class="contact-content">
+                
+                <section class="contact-form-section">
+                    <h2>Envie Sua Mensagem</h2>
+                    <form action="#" method="POST"> <div class="form-group">
+                            <label for="name">Nome Completo</label>
+                            <input type="text" id="name" name="name" class="form-control" required placeholder="Seu nome">
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email" class="form-control" required placeholder="seu.email@exemplo.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="subject">Assunto</label>
+                            <select id="subject" name="subject" class="form-control" required>
+                                <option value="" disabled selected>Selecione um assunto</option>
+                                <option value="support">Suporte Técnico</option>
+                                <option value="sales">Vendas/Pedidos</option>
+                                <option value="general">Informações Gerais</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="message">Mensagem</label>
+                            <textarea id="message" name="message" class="form-control" required placeholder="Escreva sua mensagem aqui..."></textarea>
+                        </div>
+                        <button type="submit" class="submit-btn">
+                            Enviar Mensagem
+                        </button>
+                    </form>
+                </section>
+
+                <aside class="contact-info" role="complementary">
+                    <h2>Detalhes de Contato</h2>
+                    <div class="info-item">
+                        <i class="bi bi-envelope-fill"></i>
+                        <div>
+                            <p><strong>Email</strong></p>
+                            <p>contato@suaempresa.com</p>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class="bi bi-telephone-fill"></i>
+                        <div>
+                            <p><strong>Telefone</strong></p>
+                            <p>+55 (11) 98765-4321</p>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class="bi bi-geo-alt-fill"></i>
+                        <div>
+                            <p><strong>Endereço</strong></p>
+                            <p>Rua da Inovação, 123 - Centro<br>São Paulo, SP - 01000-000</p>
+                        </div>
+                    </div>
+
+                    <div class="social-links">
+                         <p style="font-weight: 600; margin-bottom: 10px; color: var(--stone-700);">Siga-nos nas Redes:</p>
+                        <a href="#" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+                        <a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+                        <a href="#" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+                        <a href="#" aria-label="Twitter"><i class="bi bi-twitter-x"></i></a>
+                    </div>
+                </aside>
+
+            </div>
+
+             <section class="location-section">
+                 <h2>Onde Estamos Localizados</h2>
+                <div class="map-placeholder">
+                    [Placeholder para iFrame do Google Maps]
+                </div>
+            </section>
+        </main>
+
+        <button class="fab" aria-label="Open chat" title="Chat with us" style="position: fixed; right: 20px; bottom: 20px; width: 56px; height: 56px; border-radius: 50%; background: var(--accent); color: var(--stone-900); border: 0; box-shadow: 0 6px 18px rgba(0,0,0,0.18); display: inline-flex; align-items: center; justify-content: center; z-index: 1200; cursor: pointer; font-size: 20px;">
+            <i class="bi bi-chat-dots" aria-hidden="true"></i>
+        </button>
+
+        <footer class="site__footer" role="contentinfo">
+            <p>&copy; <span id="year"></span> My E-commerce — All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script>
+        // small enhancement: set current year
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // Lógica de Toggle do Tema (Dark Mode) - baseada no seu CSS
+        document.addEventListener('DOMContentLoaded', () => {
+            const themeToggle = document.querySelector('.theme-toggle');
+            if (themeToggle) {
+                themeToggle.addEventListener('click', () => {
+                    const body = document.body;
+                    body.classList.toggle('dark');
+                    const isDark = body.classList.contains('dark');
+                    themeToggle.querySelector('i').className = isDark ? 'bi bi-moon-fill' : 'bi bi-sun';
+                });
+            }
+        });
+
+        // burger toggle for mobile
+        (function(){
+            const nav = document.querySelector('.nav');
+            const burger = document.querySelector('.nav__burger');
+            if(!nav || !burger) return;
+            burger.addEventListener('click', function(){
+                const open = nav.classList.toggle('nav--open');
+                burger.setAttribute('aria-expanded', String(open));
+            });
+        })();
+    </script>
+</body>
+</html>

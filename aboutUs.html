@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sobre Nós | Sua Empresa</title>
+    <link rel="stylesheet" href="styles.css"> 
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    
+    <style>
+        /* Estilo da Seção Hero (para About Us) */
+        .about-hero {
+            background-color: var(--surface); /* Usa a cor de superfície do seu root */
+            background-image: linear-gradient(135deg, var(--stone-50) 0%, var(--stone-100) 100%);
+            padding: 4rem 1rem;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: var(--gap);
+        }
+        .about-hero h1 {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            color: var(--stone-900);
+        }
+        .about-hero p {
+            font-size: 1.15rem;
+            color: var(--stone-600);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Seções de Conteúdo Padrão */
+        .content-section {
+            background: var(--bg);
+            padding: 2rem 1rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            margin-bottom: var(--gap);
+        }
+        .content-section h2 {
+            font-size: 2rem;
+            color: var(--stone-800);
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Seção de Valores (Grid) */
+        .values-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .value-card {
+            background: var(--stone-50);
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid var(--stone-200);
+            transition: box-shadow 0.2s, background 0.2s;
+        }
+        .value-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            background: rgba(191,255,0,0.05); /* Toque sutil do accent */
+        }
+        .value-card i {
+            font-size: 2rem;
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+        .value-card h3 {
+            font-size: 1.25rem;
+            margin: 0;
+            color: var(--stone-800);
+        }
+        .value-card p {
+            font-size: 0.95rem;
+            color: var(--stone-600);
+            margin-top: 10px;
+        }
+
+        /* Seção Equipe (Team) */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+        }
+        .team-member {
+            text-align: center;
+        }
+        .member-photo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 10px;
+            border: 4px solid var(--stone-200);
+            transition: border-color 0.2s;
+        }
+        .team-member:hover .member-photo {
+             border-color: var(--accent);
+        }
+        .team-member h4 {
+            margin: 0 0 4px;
+            font-size: 1.1rem;
+            color: var(--stone-900);
+        }
+        .team-member p {
+            margin: 0;
+            font-size: 0.85rem;
+            color: var(--stone-500);
+        }
+
+        /* Ajustes para o layout de desktop (min-width: 900px) */
+        @media (min-width: 900px) {
+            /* Desabilita o aside, mantendo o layout de coluna única no main */
+            .site {
+                grid-template-columns: 1fr; /* Coluna única para o conteúdo */
+                grid-template-areas:
+                    "header"
+                    "main"
+                    "footer";
+            }
+            .site__aside {
+                display: none; /* Esconde o aside nesta página */
+            }
+
+            .content-section {
+                 padding: 3rem 2rem;
+            }
+        }
+        
+        /* Ajuste do .site__main para centralizar o conteúdo em desktop */
+        .site__main {
+             max-width: 1200px;
+             margin-left: auto;
+             margin-right: auto;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="site">
+        <header class="site__header" role="banner">
+            <nav class="nav" role="navigation" aria-label="Main navigation">
+                <div class="nav__left">
+                    <a href="/" class="logo" aria-label="Shop home">
+                        <img class="logo__img" src="./assets/img/logo.jpg" alt="ShopLogo">
+                    </a>
+                </div>
+
+                <button class="nav__burger" aria-label="Toggle menu" aria-expanded="false">
+                    <span class="burger__bar"></span>
+                    <span class="burger__bar"></span>
+                    <span class="burger__bar"></span>
+                </button>
+
+                <div class="nav__center">
+                    <div class="search" style="flex:1; min-width:0; width:100%;">
+                        <input type="search" id="searchInput" name="q" placeholder="Pesquisar produtos..." autocomplete="off" class="search__input">
+                        <button type="submit" class="search__btn" aria-label="Pesquisar">
+                            <i class="bi bi-search" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+                 
+                <div class="nav__actions">
+                    <ul class="nav__links">
+                        <li><a href="#" class="nav__link">Home</a></li>
+                        <li><a href="#" class="nav__link">Products</a></li>
+                        <li><a href="#" class="nav__link nav__link--active" style="color: var(--accent); font-weight: 700;"><strong>About</strong></a></li>
+                        <li><a href="#" class="nav__link">Contact</a></li>
+                    </ul>
+
+                    <div class="nav__icons">
+                        <button class="icon btn--notif" aria-label="Notifications">
+                            <span class="icon__emoji"><i class="bi bi-bell"></i></span>
+                            <span class="badge">3</span>
+                        </button>
+
+                        <button class="icon btn--cart" aria-label="Cart">
+                            <span class="icon__emoji"><i class="bi bi-cart3"></i></span>
+                            <span class="badge">2</span>
+                        </button>
+                        
+                         <button class="theme-toggle" aria-label="Toggle dark mode">
+                            <i class="bi bi-sun" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+            </nav>
+        </header>
+        
+        <aside class="site__aside" role="complementary">
+            </aside>
+
+        <main class="site__main" role="main">
+            <section class="about-hero">
+                <h1>Nossa Jornada Começa Aqui.</h1>
+                <p>Nascemos da paixão por inovação e do compromisso em entregar produtos que transformam o seu dia a dia.</p>
+            </section>
+
+            <section class="content-section">
+                <h2>Nossa Missão</h2>
+                <p>
+                    Desde o início, nosso objetivo é ser mais do que apenas uma loja virtual. Buscamos ser uma plataforma onde a **qualidade se encontra com a sustentabilidade** e onde cada compra é uma experiência significativa. Acreditamos que o comércio eletrônico deve ser transparente, rápido e focado nas necessidades reais do cliente.
+                </p>
+                <p>
+                    Começamos com uma pequena linha de produtos e, graças ao apoio de nossa comunidade, crescemos, mas mantendo a mesma filosofia: **oferecer o melhor, sempre.**
+                </p>
+            </section>
+
+            <section class="content-section">
+                <h2>Nossos Valores Fundamentais</h2>
+                <div class="values-grid">
+                    <div class="value-card">
+                        <i class="bi bi-person-fill-gear"></i>
+                        <h3>Foco no Cliente</h3>
+                        <p>Colocamos as necessidades e a satisfação dos nossos clientes no centro de tudo que fazemos.</p>
+                    </div>
+                    <div class="value-card">
+                        <i class="bi bi-stars"></i>
+                        <h3>Qualidade e Inovação</h3>
+                        <p>Buscamos excelência em cada produto e incentivamos a inovação contínua em nossos serviços.</p>
+                    </div>
+                    <div class="value-card">
+                        <i class="bi bi-globe2"></i>
+                        <h3>Sustentabilidade</h3>
+                        <p>Comprometimento com práticas de comércio justo e a redução do nosso impacto ambiental.</p>
+                    </div>
+                    <div class="value-card">
+                        <i class="bi bi-lightbulb-fill"></i>
+                        <h3>Transparência</h3>
+                        <p>Comunicação clara e honesta em todas as interações e políticas da empresa.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="content-section">
+                <h2>Conheça Nossos Fundadores</h2>
+                <div class="team-grid">
+                    <div class="team-member">
+                        <img class="member-photo" src="https://via.placeholder.com/120/d6d3d1/44403c?text=A.S" alt="Foto de Ana Silva">
+                        <h4>Ana Silva</h4>
+                        <p>CEO & Estratégia</p>
+                    </div>
+                    <div class="team-member">
+                        <img class="member-photo" src="https://via.placeholder.com/120/a8a29e/ffffff?text=B.C" alt="Foto de Bruno Costa">
+                        <h4>Bruno Costa</h4>
+                        <p>CTO & Desenvolvimento</p>
+                    </div>
+                    <div class="team-member">
+                        <img class="member-photo" src="https://via.placeholder.com/120/78716c/ffffff?text=C.M" alt="Foto de Carla Mendes">
+                        <h4>Carla Mendes</h4>
+                        <p>Design & Branding</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <button class="fab" aria-label="Open chat" title="Chat with us" style="position: fixed; right: 20px; bottom: 20px; width: 56px; height: 56px; border-radius: 50%; background: var(--accent); color: var(--stone-900); border: 0; box-shadow: 0 6px 18px rgba(0,0,0,0.18); display: inline-flex; align-items: center; justify-content: center; z-index: 1200; cursor: pointer; font-size: 20px;">
+            <i class="bi bi-chat-dots" aria-hidden="true"></i>
+        </button>
+
+        <footer class="site__footer" role="contentinfo">
+            <p>&copy; <span id="year"></span> My E-commerce — All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script>
+        // small enhancement: set current year
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // Lógica de Toggle do Tema (Dark Mode) - baseada no seu CSS
+        document.addEventListener('DOMContentLoaded', () => {
+            const themeToggle = document.querySelector('.theme-toggle');
+            if (themeToggle) {
+                themeToggle.addEventListener('click', () => {
+                    const body = document.body;
+                    body.classList.toggle('dark');
+                    const isDark = body.classList.contains('dark');
+                    themeToggle.querySelector('i').className = isDark ? 'bi bi-moon-fill' : 'bi bi-sun';
+                });
+            }
+        });
+
+        // burger toggle for mobile
+        (function(){
+            const nav = document.querySelector('.nav');
+            const burger = document.querySelector('.nav__burger');
+            if(!nav || !burger) return;
+            burger.addEventListener('click', function(){
+                const open = nav.classList.toggle('nav--open');
+                burger.setAttribute('aria-expanded', String(open));
+            });
+        })();
+    </script>
+</body>
+</html>

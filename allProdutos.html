@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Todos os Produtos | Sua Loja</title>
+    <link rel="stylesheet" href="styles.css"> 
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    
+    <style>
+        /* Estilos adicionais para a barra lateral de filtro (ASIDE) */
+        .filter-group {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--stone-300);
+        }
+        .filter-group:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        .filter-group h3 {
+            font-size: 1.15rem;
+            margin: 0 0 15px 0;
+            color: var(--stone-800);
+            font-weight: 600;
+        }
+        
+        /* Checkboxes e Rádios */
+        .filter-group label {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            color: var(--stone-700);
+        }
+        .filter-group input[type="checkbox"], 
+        .filter-group input[type="radio"] {
+            margin-right: 8px;
+            /* Estilo personalizado (pode precisar de reset/framework específico para aparência moderna) */
+            accent-color: var(--accent); 
+        }
+
+        /* Input de Range (Preço) */
+        .price-range-display {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            margin-top: 5px;
+            color: var(--stone-900);
+        }
+        .price-range-input {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        /* Títulos e Breadcrumbs na área principal (MAIN) */
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--gap);
+        }
+        .main-header h1 {
+            font-size: 2rem;
+            margin: 0;
+            color: var(--stone-900);
+        }
+        .sort-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.95rem;
+            color: var(--stone-700);
+        }
+        .sort-control select {
+            padding: 8px 12px;
+            border: 1px solid var(--stone-300);
+            border-radius: 6px;
+            background: var(--bg);
+            font-family: inherit;
+            color: var(--stone-900);
+        }
+        
+        /* Breadcrumbs (reutilizado) */
+        .breadcrumbs {
+            font-size: 0.9rem;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+        .breadcrumbs a {
+            color: var(--muted);
+            text-decoration: none;
+        }
+        .breadcrumbs strong {
+            color: var(--stone-900);
+            font-weight: 500;
+        }
+        
+        /* Botão de Add to Cart nos produtos (reutilizado do product-page) */
+        .product {
+            position: relative; /* Necessário para posicionar o botão absolutamente */
+        }
+        .product__btn {
+             position: absolute; 
+             right: 8px; 
+             bottom: 8px; 
+             width: 36px; 
+             height: 36px; 
+             border-radius: 50%; 
+             background: var(--accent); 
+             color: var(--stone-900); 
+             border: none; 
+             font-size: 16px;
+             display: inline-flex;
+             align-items: center;
+             justify-content: center;
+             cursor: pointer;
+             transition: transform 0.1s;
+        }
+        .product__btn:active {
+            transform: scale(0.9);
+        }
+
+        /* Mobile Filter Toggle (para telas pequenas) */
+        .mobile-filter-toggle {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--stone-200);
+            margin-bottom: 15px;
+        }
+        .mobile-filter-btn {
+            background: var(--surface);
+            border: 1px solid var(--stone-300);
+            color: var(--stone-800);
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        /* Esconde a barra lateral (aside) em mobile e mostra o toggle */
+        @media (max-width: 899px) {
+            .site__aside {
+                display: none; /* Esconde a sidebar por padrão em mobile */
+            }
+        }
+        
+        /* Reajuste do grid products para telas muito pequenas */
+        @media (max-width: 450px) {
+             .products {
+                grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="site">
+        <header class="site__header" role="banner">
+            <nav class="nav" role="navigation" aria-label="Main navigation">
+                <div class="nav__left">
+                    <a href="/" class="logo" aria-label="Shop home">
+                        <img class="logo__img" src="./assets/img/logo.jpg" alt="ShopLogo">
+                    </a>
+                </div>
+
+                <button class="nav__burger" aria-label="Toggle menu" aria-expanded="false">
+                    <span class="burger__bar"></span>
+                    <span class="burger__bar"></span>
+                    <span class="burger__bar"></span>
+                </button>
+
+                <div class="nav__center">
+                    <div class="search" style="flex:1; min-width:0; width:100%;">
+                        <input type="search" id="searchInput" name="q" placeholder="Pesquisar produtos..." autocomplete="off" class="search__input">
+                        <button type="submit" class="search__btn" aria-label="Pesquisar">
+                            <i class="bi bi-search" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+                 
+                <div class="nav__actions">
+                    <ul class="nav__links">
+                        <li><a href="#" class="nav__link">Home</a></li>
+                        <li><a href="#" class="nav__link nav__link--active" style="color: var(--accent); font-weight: 700;"><strong>Products</strong></a></li>
+                        <li><a href="#" class="nav__link">About</a></li>
+                        <li><a href="#" class="nav__link">Contact</a></li>
+                    </ul>
+
+                    <div class="nav__icons">
+                        <button class="icon btn--notif" aria-label="Notifications">
+                            <span class="icon__emoji"><i class="bi bi-bell"></i></span>
+                            <span class="badge">3</span>
+                        </button>
+
+                        <button class="icon btn--cart" aria-label="Cart">
+                            <span class="icon__emoji"><i class="bi bi-cart3"></i></span>
+                            <span class="badge">2</span>
+                        </button>
+                        
+                         <button class="theme-toggle" aria-label="Toggle dark mode">
+                            <i class="bi bi-sun" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+            </nav>
+        </header>
+        
+        <aside class="site__aside" role="complementary">
+            <h2 style="font-size: 1.5rem; margin-bottom: 20px;">Filtros e Categorias</h2>
+
+            <div class="filter-group">
+                <h3>Categorias</h3>
+                <div class="filter-options">
+                    <label><input type="radio" name="category" value="all" checked> Todos os Produtos</label>
+                    <label><input type="radio" name="category" value="shoes"> Calçados</label>
+                    <label><input type="radio" name="category" value="apparel"> Vestuário</label>
+                    <label><input type="radio" name="category" value="accessories"> Acessórios</label>
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <h3>Preço</h3>
+                <input type="range" min="10" max="300" value="150" class="price-range-input" id="priceRange">
+                <div class="price-range-display">
+                    <span>R$ 10,00</span>
+                    <span id="currentPrice">R$ 150,00</span>
+                    <span>R$ 300,00</span>
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <h3>Marca</h3>
+                <div class="filter-options">
+                    <label><input type="checkbox" name="brand" value="pro"> Marca Esportiva Pro</label>
+                    <label><input type="checkbox" name="brand" value="classic"> Classic Gear</label>
+                    <label><input type="checkbox" name="brand" value="urban"> Urban Style</label>
+                </div>
+            </div>
+            
+            <div class="filter-group">
+                <h3>Avaliação</h3>
+                <div class="filter-options">
+                    <label><input type="radio" name="rating" value="4+"> 4 estrelas & Up</label>
+                    <label><input type="radio" name="rating" value="3+"> 3 estrelas & Up</label>
+                    <label><input type="radio" name="rating" value="all" checked> Todas</label>
+                </div>
+            </div>
+
+        </aside>
+
+        <main class="site__main" role="main">
+            
+            <div class="breadcrumbs">
+                <a href="/">Home</a> / <strong>Produtos</strong>
+            </div>
+
+            <div class="main-header">
+                <h1>Resultados de Busca (12 Itens)</h1>
+                <div class="sort-control">
+                    <label for="sort-by">Ordenar por:</label>
+                    <select id="sort-by">
+                        <option value="relevance">Relevância</option>
+                        <option value="price-asc">Preço: Menor</option>
+                        <option value="price-desc">Preço: Maior</option>
+                        <option value="newest">Lançamentos</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mobile-filter-toggle">
+                <button class="mobile-filter-btn" onclick="toggleMobileFilter()">
+                    <i class="bi bi-funnel-fill"></i> Filtrar
+                </button>
+                <div class="sort-control" style="margin:0;">
+                    <label for="sort-by-mobile">Ordenar:</label>
+                    <select id="sort-by-mobile" style="padding: 8px;">
+                        <option value="relevance">Relevância</option>
+                        <option value="price-asc">Menor Preço</option>
+                        <option value="price-desc">Maior Preço</option>
+                    </select>
+                </div>
+            </div>
+
+
+            <div class="products">
+                
+                <article class="product">
+                    <a href="product-page.html" style="text-decoration:none; color:inherit;">
+                        <div class="product__media">👟</div>
+                        <h3 class="product__title">Tênis Runner Pro</h3>
+                        <p class="product__price" style="color:var(--stone-900);">
+                            <span style="font-size:0.8em; color:var(--muted); text-decoration:line-through;">$250.00</span> 
+                            <span style="color:var(--accent); font-weight:700;">$199.90</span>
+                        </p>
+                    </a>
+                    <button class="product__btn" aria-label="Adicionar Tênis Runner Pro ao carrinho" title="Adicionar ao carrinho">
+                        <i class="bi bi-cart3" aria-hidden="true"></i>
+                    </button>
+                </article>
+                
+                <article class="product">
+                     <a href="#" style="text-decoration:none; color:inherit;">
+                        <div class="product__media">👕</div>
+                        <h3 class="product__title">Camiseta Dry-Fit</h3>
+                        <p class="product__price">$59.00</p>
+                    </a>
+                    <button class="product__btn" aria-label="Adicionar Camiseta Dry-Fit ao carrinho" title="Adicionar ao carrinho">
+                        <i class="bi bi-cart3" aria-hidden="true"></i>
+                    </button>
+                </article>
+                
+                <article class="product">
+                    <a href="#" style="text-decoration:none; color:inherit;">
+                        <div class="product__media">🧦</div>
+                        <h3 class="product__title">Meia Performance (3 pares)</h3>
+                        <p class="product__price">$29.90</p>
+                    </a>
+                    <button class="product__btn" aria-label="Adicionar Meia Performance ao carrinho" title="Adicionar ao carrinho">
+                        <i class="bi bi-cart3" aria-hidden="true"></i>
+                    </button>
+                </article>
+                
+                <article class="product">
+                    <a href="#" style="text-decoration:none; color:inherit;">
+                        <div class="product__media">💧</div>
+                        <h3 class="product__title">Garrafa Térmica Aço Inox</h3>
+                        <p class="product__price">$85.00</p>
+                    </a>
+                    <button class="product__btn" aria-label="Adicionar Garrafa Térmica ao carrinho" title="Adicionar ao carrinho">
+                        <i class="bi bi-cart3" aria-hidden="true"></i>
+                    </button>
+                </article>
+                
+                <article class="product">
+                    <a href="#" style="text-decoration:none; color:inherit;">
+                        <div class="product__media">🏃</div>
+                        <h3 class="product__title">Headband Esportivo</h3>
+                        <p class="product__price">$12.00</p>
+                    </a>
+                    <button class="product__btn" aria-label="Adicionar Headband Esportivo ao carrinho" title="Adicionar ao carrinho">
+                        <i class="bi bi-cart3" aria-hidden="true"></i>
+                    </button>
+                </article>
+
+                 <article class="product">
+                    <a href="#" style="text-decoration:none; color:inherit;">
+                        <div class="product__media">👟</div>
+                        <h3 class="product__title">Tênis Casual Classic</h3>
+                        <p class="product__price">$150.00</p>
+                    </a>
+                    <button class="product__btn" aria-label="Adicionar Tênis Casual Classic ao carrinho" title="Adicionar ao carrinho">
+                        <i class="bi bi-cart3" aria-hidden="true"></i>
+                    </button>
+                </article>
+                
+                <article class="product">
+                    <a href="#" style="text-decoration:none; color:inherit;">
+                        <div class="product__media">🎒</div>
+                        <h3 class="product__title">Mochila Urbana Pro</h3>
+                        <p class="product__price">$120.00</p>
+                    </a>
+                    <button class="product__btn" aria-label="Adicionar Mochila Urbana Pro ao carrinho" title="Adicionar ao carrinho">
+                        <i class="bi bi-cart3" aria-hidden="true"></i>
+                    </button>
+                </article>
+                <article class="product">
+                    <a href="#" style="text-decoration:none; color:inherit;">
+                        <div class="product__media">🧢</div>
+                        <h3 class="product__title">Boné Aba Curva</h3>
+                        <p class="product__price">$35.00</p>
+                    </a>
+                    <button class="product__btn" aria-label="Adicionar Boné Aba Curva ao carrinho" title="Adicionar ao carrinho">
+                        <i class="bi bi-cart3" aria-hidden="true"></i>
+                    </button>
+                </article>
+                <article class="product">
+                    <a href="#" style="text-decoration:none; color:inherit;">
+                        <div class="product__media">🧘</div>
+                        <h3 class="product__title">Tapete de Yoga</h3>
+                        <p class="product__price">$85.00</p>
+                    </a>
+                    <button class="product__btn" aria-label="Adicionar Tapete de Yoga ao carrinho" title="Adicionar ao carrinho">
+                        <i class="bi bi-cart3" aria-hidden="true"></i>
+                    </button>
+                </article>
+                <article class="product">
+                    <a href="#" style="text-decoration:none; color:inherit;">
+                        <div class="product__media">🧤</div>
+                        <h3 class="product__title">Luvas de Treino</h3>
+                        <p class="product__price">$49.90</p>
+                    </a>
+                    <button class="product__btn" aria-label="Adicionar Luvas de Treino ao carrinho" title="Adicionar ao carrinho">
+                        <i class="bi bi-cart3" aria-hidden="true"></i>
+                    </button>
+                </article>
+                <article class="product">
+                    <a href="#" style="text-decoration:none; color:inherit;">
+                        <div class="product__media">⌚</div>
+                        <h3 class="product__title">Relógio SmartFit</h3>
+                        <p class="product__price">$250.00</p>
+                    </a>
+                    <button class="product__btn" aria-label="Adicionar Relógio SmartFit ao carrinho" title="Adicionar ao carrinho">
+                        <i class="bi bi-cart3" aria-hidden="true"></i>
+                    </button>
+                </article>
+                <article class="product">
+                    <a href="#" style="text-decoration:none; color:inherit;">
+                        <div class="product__media">🎧</div>
+                        <h3 class="product__title">Fone Bluetooth Sport</h3>
+                        <p class="product__price">$119.90</p>
+                    </a>
+                    <button class="product__btn" aria-label="Adicionar Fone Bluetooth Sport ao carrinho" title="Adicionar ao carrinho">
+                        <i class="bi bi-cart3" aria-hidden="true"></i>
+                    </button>
+                </article>
+                
+            </div>
+            
+            <div style="display:flex; justify-content:center; gap:10px; margin-top:30px;">
+                <button style="padding: 8px 15px; border: 1px solid var(--stone-300); background: var(--bg); border-radius:6px; cursor:pointer;">Anterior</button>
+                <button style="padding: 8px 15px; border: 1px solid var(--accent); background: var(--accent); color:var(--stone-900); border-radius:6px; font-weight:700;">1</button>
+                <button style="padding: 8px 15px; border: 1px solid var(--stone-300); background: var(--bg); border-radius:6px; cursor:pointer;">2</button>
+                <button style="padding: 8px 15px; border: 1px solid var(--stone-300); background: var(--bg); border-radius:6px; cursor:pointer;">3</button>
+                <button style="padding: 8px 15px; border: 1px solid var(--stone-300); background: var(--bg); border-radius:6px; cursor:pointer;">Próximo</button>
+            </div>
+            
+        </main>
+
+        <button class="fab" aria-label="Open chat" title="Chat with us" style="position: fixed; right: 20px; bottom: 20px; width: 56px; height: 56px; border-radius: 50%; background: var(--accent); color: var(--stone-900); border: 0; box-shadow: 0 6px 18px rgba(0,0,0,0.18); display: inline-flex; align-items: center; justify-content: center; z-index: 1200; cursor: pointer; font-size: 20px;">
+            <i class="bi bi-chat-dots" aria-hidden="true"></i>
+        </button>
+
+        <footer class="site__footer" role="contentinfo">
+            <p>&copy; <span id="year"></span> My E-commerce — All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script>
+        // small enhancement: set current year
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // Lógica para mostrar o preço do range slider
+        document.addEventListener('DOMContentLoaded', () => {
+            const priceRange = document.getElementById('priceRange');
+            const currentPriceDisplay = document.getElementById('currentPrice');
+
+            if (priceRange && currentPriceDisplay) {
+                priceRange.addEventListener('input', (e) => {
+                    // Formata o valor para R$ X,XX
+                    currentPriceDisplay.textContent = `R$ ${parseFloat(e.target.value).toFixed(2).replace('.', ',')}`;
+                });
+            }
+
+            // Lógica de Toggle do Tema (Dark Mode)
+            const themeToggle = document.querySelector('.theme-toggle');
+            if (themeToggle) {
+                themeToggle.addEventListener('click', () => {
+                    const body = document.body;
+                    body.classList.toggle('dark');
+                    const isDark = body.classList.contains('dark');
+                    themeToggle.querySelector('i').className = isDark ? 'bi bi-moon-fill' : 'bi bi-sun';
+                });
+            }
+        });
+
+        // burger toggle for mobile
+        (function(){
+            const nav = document.querySelector('.nav');
+            const burger = document.querySelector('.nav__burger');
+            if(!nav || !burger) return;
+            burger.addEventListener('click', function(){
+                const open = nav.classList.toggle('nav--open');
+                burger.setAttribute('aria-expanded', String(open));
+            });
+        })();
+        
+        // Função placeholder para toggle do filtro em mobile
+        function toggleMobileFilter() {
+            alert("A funcionalidade de filtro mobile seria implementada aqui (ex: abrir um modal ou drawer).");
+        }
+    </script>
+</body>
+</html>

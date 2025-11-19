@@ -6,154 +6,301 @@
     <title>Responsive E-commerce Grid</title>
     <link rel="stylesheet" href="styles.css">
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"></head>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+
+    <!-- ESTILOS EXTRA APENAS PARA OS DROPDOWNS (Não afeta seu layout) -->
+    <style>
+        /* Wrapper para posicionar o menu relativo ao ícone */
+        .icon-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        /* O Menu Dropdown (Escondido por padrão) */
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 120%;
+            right: 0;
+            width: 300px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2); /* Sombra forte como pediu */
+            border: 1px solid #f0f0f0;
+            z-index: 9999;
+            overflow: hidden;
+            animation: fadeIn 0.2s ease;
+        }
+
+        /* Classe para mostrar o menu */
+        .dropdown-menu.show {
+            display: block;
+        }
+
+        /* Cabeçalho do Dropdown */
+        .dropdown-header {
+            padding: 15px;
+            background: #f9f9f9;
+            border-bottom: 1px solid #eee;
+            font-weight: 700;
+            color: #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Lista de Itens */
+        .dropdown-content {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .dropdown-item {
+            padding: 12px 15px;
+            border-bottom: 1px solid #f5f5f5;
+            display: flex;
+            align-items: start;
+            gap: 10px;
+            transition: background 0.2s;
+        }
+        .dropdown-item:hover { background: #f0f0f0; }
+
+        /* Detalhes dos itens */
+        .d-item-img { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; background: #ddd; }
+        .d-item-info { flex: 1; display: flex; flex-direction: column; }
+        .d-item-title { font-size: 0.9rem; font-weight: 600; color: #333; }
+        .d-item-desc { font-size: 0.8rem; color: #777; }
+        .d-item-price { font-size: 0.9rem; font-weight: bold; color: #000; margin-top: 2px; }
+
+        /* Footer do Carrinho */
+        .dropdown-footer {
+            padding: 15px;
+            border-top: 1px solid #eee;
+            background: #fff;
+            text-align: center;
+        }
+        .checkout-btn-drop {
+            display: block;
+            width: 100%;
+            background: #bfff00;
+            color: #000;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 700;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+        }
+        .checkout-btn-drop:hover { opacity: 0.9; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Ajuste Mobile para menus não saírem da tela */
+        @media (max-width: 480px) {
+            .dropdown-menu { width: 260px; right: -10px; }
+        }
+    </style>
+
+    <!-- CSS DO RESPONSIVO (Mobile Menu e Aside) - Mantido do anterior que funcionava -->
+    <style>
+        .site-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 998; display: none; opacity: 0; transition: opacity 0.3s; }
+        .site-overlay.active { display: block; opacity: 1; }
+        .mobile-only-btn { display: none; }
+        .close-aside-btn { display: none; }
+        .nav__burger { display: none; }
+
+        @media (max-width: 900px) {
+            .nav__burger { display: flex !important; background:none; border:none; cursor:pointer; font-size: 1.5rem; }
+            .nav__actions {
+                position: fixed; top: 0; right: 0; width: 280px; height: 100vh;
+                background: #fff; z-index: 1000; flex-direction: column;
+                padding: 80px 20px; box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+                transform: translateX(100%); transition: transform 0.3s;
+            }
+            .nav__actions.nav--open { transform: translateX(0); }
+            .nav__links { flex-direction: column; width: 100%; gap: 20px !important; }
+            .nav__icons { margin-top: 20px; justify-content: flex-start; }
+            
+            .site__aside {
+                position: fixed !important; top: 0 !important; left: 0;
+                height: 100vh !important; width: 300px !important;
+                background: #fff; z-index: 1000; transform: translateX(-100%);
+                transition: transform 0.3s; padding-top: 60px !important;
+                box-shadow: 5px 0 15px rgba(0,0,0,0.1);
+            }
+            .site__aside.aside--open { transform: translateX(0); }
+            
+            .mobile-only-btn { 
+                display: inline-flex; align-items: center; gap: 8px; margin-bottom: 15px; 
+                padding: 10px 16px; background: #333; color: #bfff00; 
+                border: none; border-radius: 8px; font-weight: bold; cursor: pointer;
+            }
+            .close-aside-btn { display: block; position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+        }
+    </style>
+</head>
 <body>
+    <!-- Overlay para fechar menus mobile -->
+    <div class="site-overlay" id="siteOverlay"></div>
+
     <div class="site">
         <header class="site__header" role="banner">
             <nav class="nav" role="navigation" aria-label="Main navigation">
                 <div class="nav__left">
                     <a href="/" class="logo" aria-label="Shop home">
-                        <img
-                            class="logo__img"
-                            src="./assets/img/logo.jpg"
-                            alt="ShopLogo"
-                            width="300px"
-                            height="300px"
-                            loading="eager">
+                        <img class="logo__img" src="./assets/img/logo.jpg" alt="ShopLogo" width="300px" height="300px" loading="eager">
                     </a>
                 </div>
 
+                <!-- Burger mantido para mobile -->
                 <button class="nav__burger" aria-label="Toggle menu" aria-expanded="false">
-                    <span class="burger__bar"></span>
-                    <span class="burger__bar"></span>
-                    <span class="burger__bar"></span>
+                    <i class="bi bi-list"></i>
                 </button>
 
-                                <div class="nav__center">
-                                        <div class="search" style=" flex:1; min-width:0; display:flex; align-items:center; gap:px; width:100%;">
-                                            
-    <div class="search-wrapper">
-    <div class="search-input-container">
-        <i class="fas fa-search search-icon"></i>
-        
-        <input 
-            type="text" 
-            id="searchInput" 
-            placeholder="Pesquisar produtos (ex: Tênis, Camiseta)..." 
-            autocomplete="off"
-        >
-        
-        <button id="filterButton" class="filter-button" title="Filtros Avançados">
-            <i class="fas fa-sliders-h filter-icon"></i>
-        </button>
-        <button id="themeToggle" class="theme-toggle" title="Alternar Modo Escuro" aria-pressed="false">
-            <i class="fas fa-moon"></i>
-        </button>
-    </div>
+                <div class="nav__center">
+                    <div class="search" style="flex:1; min-width:0; display:flex; align-items:center; width:100%;">
+                        <div class="search-wrapper" style="flex:1; min-width:0; display:flex; align-items:center; gap:8px; width:100%;">
+                            <form class="search-form" role="search" action="#" style="display:flex; flex:1; gap:8px; min-width:0;">
+                                <input type="search" id="searchInput" name="q" placeholder="Pesquisar produtos..." autocomplete="off"
+                                    style="flex:1; min-width:0; padding:8px 10px; border-radius:8px; border:1px solid #e6e6e6; background:#fff;">
+                                <button type="submit" class="search-btn" aria-label="Pesquisar" style="background:#bfff00; border:0; padding:8px 10px; border-radius:8px; font-weight:600; display:inline-flex; align-items:center; gap:6px;">
+                                    <i class="bi bi-search" aria-hidden="true"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
 
-    <div id="suggestionsBox" class="suggestions-box">
-        </div>
+                    <div class="nav__actions">
+                        <ul class="nav__links">
+                            <li><a href="./index.html" class="nav__link"><strong>Home</strong></a></li>
+                            <li><a href="./allProdutos.html"  class="nav__link">Products</a></li>
+                            <li><a href="./aboutUs.html" class="nav__link">About</a></li>
+                            <li><a href="./contact.html" class="nav__link">Contact</a></li>
+                        </ul>
 
-    <div id="filterPanel" class="filter-panel">
-        <h4>Refinar sua Busca</h4>
-        
-        <label for="categorySelect">Categoria:</label>
-        <select id="categorySelect" class="filter-input">
-            <option value="">Todas</option>
-            <option value="Calçados">Calçados</option>
-            <option value="Vestuário">Vestuário</option>
-            <option value="Acessórios">Acessórios</option>
-        </select>
-        <hr>
-
-        <label for="minPriceInput">Preço Mínimo (R$):</label>
-        <input type="number" id="minPriceInput" class="filter-input" value="0" min="0">
-
-        <label for="maxPriceInput">Preço Máximo (R$):</label>
-        <input type="number" id="maxPriceInput" class="filter-input" value="9999" min="0">
-        <hr>
-
-        <label for="brandSelect">Marca:</label>
-        <select id="brandSelect" class="filter-input">
-            <option value="">Todas</option>
-            <option value="SportMax">SportMax</option>
-            <option value="GymFlex">GymFlex</option>
-            <option value="RunFast">RunFast</option>
-        </select>
-        
-        </div>
-</div>
-
-                                        </div>
-
-                                        <div class="nav__actions">
-                                            <ul class="nav__links">
-                                                <li><a href="#" class="nav__link"><strong>Home</strong></a></li>
-                                                <li><a href="#" class="nav__link">Products</a></li>
-                                                <li><a href="#" class="nav__link">About</a></li>
-                                                <li><a href="#" class="nav__link">Contact</a></li>
-                                            </ul>
-
-                                            <div class="nav__icons">
-                                                <button class="icon btn--notif" aria-label="Notifications" data-count="3">
-                                                    <span class="icon__emoji"><i class="bi bi-bell" style="font-size: larger;"></i></span>
-                                                    <span class="badge">3</span>
-                                                </button>
-
-                                                <button class="icon btn--cart" aria-label="Cart" data-count="2">
-                                                    <span class="icon__emoji"><i class="bi bi-cart3" style="font-size: larger;"></i></span>
-                                                    <span class="badge">2</span>
-                                                </button>
+                        <div class="nav__icons">
+                            
+                            <!-- 1. ÍCONE NOTIFICAÇÃO COM DROPDOWN -->
+                            <div class="icon-wrapper">
+                                <button class="icon btn--notif" aria-label="Notifications" id="btnNotif">
+                                    <span class="icon__emoji"><i class="bi bi-bell" style="font-size: larger;"></i></span>
+                                    <span class="badge">3</span>
+                                </button>
+                                <!-- Conteúdo do Dropdown -->
+                                <div class="dropdown-menu" id="dropNotif">
+                                    <div class="dropdown-header">
+                                        Notificações
+                                        <i class="bi bi-check-all" style="cursor:pointer;" title="Marcar como lidas"></i>
+                                    </div>
+                                    <div class="dropdown-content">
+                                        <div class="dropdown-item">
+                                            <i class="bi bi-box-seam" style="color: #bfff00; background:#333; padding:5px; border-radius:50%;"></i>
+                                            <div class="d-item-info">
+                                                <span class="d-item-title">Pedido Enviado</span>
+                                                <span class="d-item-desc">Seu pedido #1234 saiu para entrega.</span>
                                             </div>
                                         </div>
+                                        <div class="dropdown-item">
+                                            <i class="bi bi-percent" style="color: #bfff00; background:#333; padding:5px; border-radius:50%;"></i>
+                                            <div class="d-item-info">
+                                                <span class="d-item-title">Oferta Especial</span>
+                                                <span class="d-item-desc">50% de desconto em Tênis.</span>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
+                            </div>
+
+                            <!-- 2. ÍCONE CARRINHO COM DROPDOWN -->
+                            <div class="icon-wrapper">
+                                <button class="icon btn--cart" aria-label="Cart" id="btnCart">
+                                    <span class="icon__emoji"><i class="bi bi-cart3" style="font-size: larger;"></i></span>
+                                    <span class="badge">2</span>
+                                </button>
+                                <!-- Conteúdo do Dropdown -->
+                                <div class="dropdown-menu" id="dropCart">
+                                    <div class="dropdown-header">
+                                        Meu Carrinho (2)
+                                    </div>
+                                    <div class="dropdown-content">
+                                        <div class="dropdown-item">
+                                            <img src="./assets/img/tenis preto.png" class="d-item-img" alt="Prod">
+                                            <div class="d-item-info">
+                                                <span class="d-item-title">Tênis Preto</span>
+                                                <span class="d-item-price">$49.00</span>
+                                            </div>
+                                            <i class="bi bi-trash" style="color:#999; cursor:pointer;"></i>
+                                        </div>
+                                        <div class="dropdown-item">
+                                            <img src="./assets/img/womanRunning.png" class="d-item-img" alt="Prod">
+                                            <div class="d-item-info">
+                                                <span class="d-item-title">Runners Woman</span>
+                                                <span class="d-item-price">$19.00</span>
+                                            </div>
+                                            <i class="bi bi-trash" style="color:#999; cursor:pointer;"></i>
+                                        </div>
+                                    </div>
+                                    <div class="dropdown-footer">
+                                        <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                                            <strong>Total:</strong>
+                                            <strong>$68.00</strong>
+                                        </div>
+                                        <a href="./checkout.html" class="checkout-btn-drop">Ir para Checkout</a>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
             </nav>
         </header>
 
+        <!-- SEU ASIDE ORIGINAL COM BOTÃO DE FECHAR ADICIONADO -->
         <aside class="site__aside" role="complementary"
                style="position:sticky; top:var(--header-height,0px); align-self:flex-start;
-                  width:100%;
-                  /* ocupar toda a altura disponível entre header/footer */
-                  height:calc(100vh - var(--header-height, 0px) - var(--footer-height, 0px));
-                  box-sizing:border-box;
-                  overflow:auto;
-                  display:flex; flex-direction:column; justify-content:space-between; align-items:stretch;
-                  padding:16px;">
-            <div>
-            <h2>Categories</h2>
-            <ul>
-            <li><a href="#">All</a></li>
-            <li><a href="#">New</a></li>
-            <li><a href="#">Clothing</a></li>
-            <li><a href="#">Accessories</a></li>
-            <li><a href="#">Sale</a></li>
-            </ul>
-            </div>
+                  width:100%; height:calc(100vh - var(--header-height, 0px) - var(--footer-height, 0px));
+                  box-sizing:border-box; overflow:auto; display:flex; flex-direction:column; 
+                  justify-content:space-between; align-items:stretch; padding:16px;">
+            
+            <button class="close-aside-btn" id="closeAsideBtn"><i class="bi bi-x-lg"></i></button>
 
             <div>
-            <h2>Filters</h2>
-            <ul>
-            <li><a href="#">Price</a></li>
-            <li><a href="#">Brand</a></li>
-            </ul>
+                <h2>Categories</h2>
+                <ul>
+                    <li><a href="#">All</a></li>
+                    <li><a href="#">New</a></li>
+                    <li><a href="#">Clothing</a></li>
+                    <li><a href="#">Accessories</a></li>
+                    <li><a href="#">Sale</a></li>
+                </ul>
             </div>
-            <!-- User panel fixed to the bottom of the aside -->
+            <div>
+                <h2>Filters</h2>
+                <ul>
+                    <li><a href="#">Price</a></li>
+                    <li><a href="#">Brand</a></li>
+                </ul>
+            </div>
             <div class="aside__user" aria-label="User profile" style="display:flex; border-radius: 20px; box-shadow: 0 6px 14px rgba(0,0,0,0.12); background-color:#dbff70; padding: 1rem; align-items:center; gap:12px; padding-top:16px; padding-bottom:16px;">
-            <img
-            class="user__avatar" style="border-radius: 100px; border: 2px solid #bfff00;"
-            src="./assets/img/user.jpg"
-            alt="Avatar of Jane Doe"
-            width="60"
-            height="60"
-            >
-            <div class="user__info" style="">
-            <div class="user__name"> <span style="font-weight: 600;">Jane Doe</span></div>
-            <div class="user__role">Premium Member</div>
-            </div>
+                <img class="user__avatar" style="border-radius: 100px; border: 2px solid #bfff00;" src="./assets/img/user.jpg" alt="Avatar" width="60" height="60">
+                <div class="user__info">
+                    <div class="user__name"> <span style="font-weight: 600;">Jane Doe</span></div>
+                    <div class="user__role">Premium Member</div>
+                </div>
             </div>
         </aside>
 
         <main class="site__main" role="main">
+            <!-- Botão Mobile para abrir Filtros -->
+            <button class="mobile-only-btn" id="openAsideBtn">
+                <i class="bi bi-sliders"></i> Filtros / Menu
+            </button>
+
+            <!-- SEU LAYOUT ORIGINAL (Hero, Mini-cards, Products) -->
             <section class="hero" style="display:flex; gap:12px; align-items:center; justify-content:space-between; padding:16px; box-sizing:border-box;">
                 <div class="hero__content" style="flex:1; min-width:0; display:flex; align-items:center; gap:12px;">
                     <div class="hero__copy" style="flex:1; min-width:0; overflow:hidden;">
@@ -162,38 +309,13 @@
                     </div>
                     <button class="hero__cta" aria-label="Shop now" style="background:#bfff00; border:0; padding:8px 10px; border-radius:8px; font-weight:600; flex:0 0 auto;">Buy Now</button>
                 </div>
-
                 <div class="hero__media" style="flex:0 0 auto; display:flex; align-items:center; justify-content:center;">
-                    <img
-                        class="hero__img"
-                        src="./assets/img/tenis preto.png"
-                        srcset="./assets/img/tenis preto.png 600w,
-                                ./assets/img/tenis preto.png 900w,
-                                ./assets/img/tenis preto.png 1200w"
-                        sizes="(max-width:899px) 100vw, 50vw"
-                        alt="Promotional banner"
-                        loading="lazy"
-                        style="height:100px; max-height:120px; width:auto; object-fit:contain; display:block;">
+                    <img class="hero__img" src="./assets/img/tenis preto.png" srcset="./assets/img/tenis preto.png 600w, ./assets/img/tenis preto.png 900w" sizes="(max-width:899px) 100vw, 50vw" alt="Promotional banner" loading="lazy" style="height:100px; max-height:120px; width:auto; object-fit:contain; display:block;">
                 </div>
-
                 <style>
-                    /* Reduce overall hero height and keep it compact */
                     .hero { max-height: 160px; overflow: hidden; }
-
-                    /* Smaller image on tight viewports */
-                    @media (max-width: 640px) {
-                        .hero { gap:8px; padding:10px; }
-                        .hero__img { height:80px; max-height:96px; }
-                        .hero__copy h1 { font-size:16px; }
-                        .hero__copy p  { font-size:13px; }
-                    }
-
-                    /* Slightly larger image on wide screens but still compact */
-                    @media (min-width: 900px) {
-                        .hero { max-height: 220px; }
-                        .hero__img { height:140px; max-height:160px; }
-                        .hero__copy h1 { font-size:20px; }
-                    }
+                    @media (max-width: 640px) { .hero { gap:8px; padding:10px; } .hero__img { height:80px; max-height:96px; } .hero__copy h1 { font-size:16px; } .hero__copy p  { font-size:13px; } }
+                    @media (min-width: 900px) { .hero { max-height: 220px; } .hero__img { height:140px; max-height:160px; } .hero__copy h1 { font-size:20px; } }
                 </style>
             </section>
 
@@ -202,231 +324,90 @@
                     <article class="mini-card" style="background: linear-gradient(to left, #818cf8, #404040, #13171c);">
                         <div class="mini-card__left" style="display:flex; flex:1; min-width:0;">
                             <div class="mini-card__text" style="display:flex; flex-direction:column; gap:2px; min-width:0; overflow:hidden;">
-                                 <p class="mini-card__meta" style="margin:0; font-weight:600; color:white; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Man's</p>
-                                <p class="mini-card__title" style="margin:0; font-size:13px; color:#666; line-height:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Runners</p>
+                                 <p class="mini-card__meta" style="margin:0; font-weight:600; color:white; font-size:12px; white-space:nowrap; overflow:hidden;">Man's</p>
+                                <p class="mini-card__title" style="margin:0; font-size:13px; color:#666; line-height:1; white-space:nowrap; overflow:hidden;">Runners</p>
                              </div>
                         </div>
                         <img class="mini-card__img" src="./assets/img/manRunning.jpg" alt="Limited offer" width="32" height="32" style="margin-left:8px;">
                     </article>
-                  <article class="mini-card" style="background: linear-gradient(to left, #f472b6, #404040, #13171c);">
+                    <article class="mini-card" style="background: linear-gradient(to left, #f472b6, #404040, #13171c);">
                         <div class="mini-card__left" style="display:flex; flex:1; min-width:0;">
                             <div class="mini-card__text" style="display:flex; flex-direction:column; gap:2px; min-width:0; overflow:hidden;">
-                                 <p class="mini-card__meta" style="margin:0; font-weight:600; color:white; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Woman's</p>
-                                <p class="mini-card__title" style="margin:0; font-size:13px; color:#666; line-height:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Runners</p>
+                                 <p class="mini-card__meta" style="margin:0; font-weight:600; color:white; font-size:12px;">Woman's</p>
+                                <p class="mini-card__title" style="margin:0; font-size:13px; color:#666; line-height:1;">Runners</p>
                              </div>
                         </div>
                         <img class="mini-card__img" src="./assets/img/womanRunning.png" alt="Limited offer" width="32" height="32" style="margin-left:8px;">
                     </article>
-
-                     <article class="mini-card" style="background: linear-gradient(to left, #9dca2a, #404040, #13171c);">
-                        <div class="mini-card__left" style="display:flex; flex:1; min-width:0;">
+                    <article class="mini-card" style="background: linear-gradient(to left, #9dca2a, #404040, #13171c);">
+                         <div class="mini-card__left" style="display:flex; flex:1; min-width:0;">
                             <div class="mini-card__text" style="display:flex; flex-direction:column; gap:2px; min-width:0; overflow:hidden;">
-                                 <p class="mini-card__meta" style="margin:0; font-weight:600; color:white; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Man's</p>
-                                <p class="mini-card__title" style="margin:0; font-size:13px; color:#929292; line-height:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Runners</p>
+                                 <p class="mini-card__meta" style="margin:0; font-weight:600; color:white; font-size:12px;">Man's</p>
+                                <p class="mini-card__title" style="margin:0; font-size:13px; color:#929292; line-height:1;">Runners</p>
                              </div>
                         </div>
                         <img class="mini-card__img" src="./assets/img/kidsRunning.png" alt="Limited offer" width="32" height="32" style="margin-left:8px;">
                     </article>
                 </div>
-
                 <style>
-                    .mini-cards__container {
-                        display: flex;
-                        gap: 8px;
-                        flex-direction: column; /* stacked on small screens */
-                    }
-
-                    .mini-card {
-                        height: 35px;
-                        display: flex;
-                        align-items: center;
-                        justify-content: space-between;
-                        padding: 4px 8px;
-                        border-radius: 8px;
-                        border: 1px solid #e6e6e6;
-                        background: #fff;
-                        box-shadow: 0 1px 4px rgba(0,0,0,0.04);
-                        box-sizing: border-box;
-                        overflow: hidden;
-                        min-width: 0;
-                    }
-
+                    .mini-cards__container { display: flex; gap: 8px; flex-direction: column; }
+                    .mini-card { height: 35px; display: flex; align-items: center; justify-content: space-between; padding: 4px 8px; border-radius: 8px; border: 1px solid #e6e6e6; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.04); box-sizing: border-box; overflow: hidden; min-width: 0; }
                     .mini-card__left { display: flex; align-items: center; min-width: 0; }
-                    .mini-card__title {
-                        margin: 0;
-                        font-size: 13px;
-                        line-height: 1;
-                        white-space: nowrap;
-                        overflow: hidden;
-                        text-overflow: ellipsis;
-                        display: flex;
-                        gap: 8px;
-                        align-items: center;
-                    }
+                    .mini-card__title { margin: 0; font-size: 13px; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; gap: 8px; align-items: center; }
                     .mini-card__meta { font-weight: 600; color: #666; font-size: 12px; }
-
-                    .mini-card__img {
-                        width: 28px;
-                        height: 28px;
-                        border-radius: 6px;
-                        object-fit: cover;
-                        flex: 0 0 auto;
-                        margin-left: 8px;
-                    }
-
-                    /* go horizontal on larger screens */
-                    @media (min-width: 640px) {
-                        .mini-cards__container { flex-direction: row; }
-                        .mini-card { flex: 1 1 0; max-width: 320px; }
-                    }
+                    .mini-card__img { width: 28px; height: 28px; border-radius: 6px; object-fit: cover; flex: 0 0 auto; margin-left: 8px; }
+                    @media (min-width: 640px) { .mini-cards__container { flex-direction: row; } .mini-card { flex: 1 1 0; max-width: 320px; } }
                 </style>
                 <div class="featured-grid" style="display:flex; gap:16px; flex-wrap:wrap; margin:16px 0;">
-                   <h2>Featured Products</h2> 
+                    <h2>Featured Products</h2> 
                 </div>
             </section>
 
-
             <section class="products" aria-label="Products">
-                
-                
+                <a href="./productDetail.html"> 
+                    <article class="product">
+                        <div class="product__media">Image</div>
+                        <h3 class="product__title">Product B</h3>
+                        <p class="product__price">$49.00</p>
+                        <button class="product__btn" aria-label="Add Product B to cart"><i class="bi bi-cart3"></i></button>
+                    </article>
+                </a>
                 <article class="product">
                     <div class="product__media">Image</div>
                     <h3 class="product__title">Product B</h3>
                     <p class="product__price">$49.00</p>
-
-                    <!-- circled action button (bottom-right of the card) -->
-                    <button class="product__btn" aria-label="Add Product B to cart" title="Add to cart">
-                        <i class="bi bi-cart3" aria-hidden="true"></i>
-                    </button>
+                    <button class="product__btn"><i class="bi bi-cart3"></i></button>
                 </article>
-
-                <article class="product">
-                    <div class="product__media">Image</div>
-                    <h3 class="product__title">Product B</h3>
-                    <p class="product__price">$49.00</p>
-
-                    <button class="product__btn" aria-label="Add Product B to cart" title="Add to cart">
-                        <i class="bi bi-cart3" aria-hidden="true"></i>
-                    </button>
-                </article>
-
                 <article class="product">
                     <div class="product__media">Image</div>
                     <h3 class="product__title">Product C</h3>
                     <p class="product__price">$19.00</p>
-
-                    <button class="product__btn" aria-label="Add Product C to cart" title="Add to cart">
-                        <i class="bi bi-cart3" aria-hidden="true"></i>
-                    </button>
+                    <button class="product__btn"><i class="bi bi-cart3"></i></button>
                 </article>
-
                 <article class="product">
                     <div class="product__media">Image</div>
                     <h3 class="product__title">Product D</h3>
                     <p class="product__price">$99.00</p>
-
-                    <button class="product__btn" aria-label="Add Product D to cart" title="Add to cart">
-                        <i class="bi bi-cart3" aria-hidden="true"></i>
-                    </button>
+                    <button class="product__btn"><i class="bi bi-cart3"></i></button>
                 </article>
             </section>
-
-            <!-- per-card circular button styles -->
+            
+            <!-- SEU CSS ORIGINAL DOS PRODUTOS -->
             <style>
-                .products {
-                    display: grid;
-                    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-                    gap: 16px;
-                    margin: 16px 0;
-                }
-                .product {
-                    position: relative; /* needed for absolute button placement */
-                    padding: 12px;
-                    border-radius: 10px;
-                    border: 1px solid #e6e6e6;
-                    background: #fff;
-                    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
-                    overflow: hidden;
-                    display: flex;
-                    flex-direction: column;
-                    gap: 8px;
-                }
-                .product__media {
-                    height: 140px;
-                    background: #f3f3f3;
-                    border-radius: 8px;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    color: #999;
-                    font-size: 14px;
-                }
+                .products { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin: 16px 0; }
+                .product { position: relative; padding: 12px; border-radius: 10px; border: 1px solid #e6e6e6; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.04); overflow: hidden; display: flex; flex-direction: column; gap: 8px; }
+                .product__media { height: 140px; background: #f3f3f3; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #999; font-size: 14px; }
                 .product__title { margin: 6px 0 0; font-size: 16px; }
                 .product__price { margin: 4px 0 0; color: #333; font-weight: 600; }
-
-                .product__btn {
-                    position: absolute;
-                    right: 12px;
-                    bottom: 12px;
-                    width: 44px;
-                    height: 44px;
-                    border-radius: 50%;
-                    background: #bfff00;
-                    color: #000;
-                    border: 0;
-                    display: inline-flex;
-                    align-items: center;
-                    justify-content: center;
-                    cursor: pointer;
-                    box-shadow: 0 6px 14px rgba(0,0,0,0.12);
-                    transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
-                    font-size: 18px;
-                }
+                .product__btn { position: absolute; right: 12px; bottom: 12px; width: 44px; height: 44px; border-radius: 50%; background: #bfff00; color: #000; border: 0; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 6px 14px rgba(0,0,0,0.12); transition: transform .12s ease, box-shadow .12s ease, background .12s ease; font-size: 18px; }
                 .product__btn:hover { transform: translateY(-2px); }
                 .product__btn:active { transform: translateY(0); }
-                .product__btn:focus {
-                    outline: 3px solid rgba(0,0,0,0.12);
-                    outline-offset: 2px;
-                }
-
-                @media (max-width:420px){
-                    .product__btn { width:40px; height:40px; font-size:16px; right:10px; bottom:10px; }
-                    .product__media { height:120px; }
-                }
+                @media (max-width:420px){ .product__btn { width:40px; height:40px; font-size:16px; right:10px; bottom:10px; } .product__media { height:120px; } }
+                .fab { position: fixed; right: 20px; bottom: 20px; width: 56px; height: 56px; border-radius: 50%; background: #bfff00; color: #000; border: 0; box-shadow: 0 6px 18px rgba(0,0,0,0.18); display: inline-flex; align-items: center; justify-content: center; z-index: 1200; cursor: pointer; font-size: 20px; }
+                @media (max-width:420px){ .fab { right: 12px; bottom: 12px; width:48px; height:48px; font-size:18px; } }
             </style>
 
-            <!-- Floating action button (optional global FAB kept if desired) -->
-            <style>
-                .fab {
-                    position: fixed;
-                    right: 20px;
-                    bottom: 20px;
-                    width: 56px;
-                    height: 56px;
-                    border-radius: 50%;
-                    background: #bfff00;
-                    color: #000;
-                    border: 0;
-                    box-shadow: 0 6px 18px rgba(0,0,0,0.18);
-                    display: inline-flex;
-                    align-items: center;
-                    justify-content: center;
-                    z-index: 1200;
-                    cursor: pointer;
-                    font-size: 20px;
-                }
-                .fab:focus {
-                    outline: 3px solid rgba(0,0,0,0.12);
-                    outline-offset: 2px;
-                }
-                @media (max-width:420px){
-                    .fab { right: 12px; bottom: 12px; width:48px; height:48px; font-size:18px; }
-                }
-            </style>
-
-            <button class="fab" aria-label="Open chat" title="Chat with us">
-                <i class="bi bi-chat-dots" aria-hidden="true"></i>
-            </button>
+            <button class="fab" aria-label="Open chat"><i class="bi bi-chat-dots"></i></button>
         </main>
 
         <footer class="site__footer" role="contentinfo">
@@ -434,22 +415,77 @@
         </footer>
     </div>
 
+    <!-- LÓGICA JAVASCRIPT (Mobile Menu + Dropdowns) -->
     <script>
-        // small enhancement: set current year
-        document.getElementById('year').textContent = new Date().getFullYear();
-    </script>
-    <script src="./text/script.js"></script>
-    <script>
-        // burger toggle for mobile
-        (function(){
-            const nav = document.querySelector('.nav');
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('year').textContent = new Date().getFullYear();
+            
+            const overlay = document.getElementById('siteOverlay');
+            const navActions = document.querySelector('.nav__actions');
+            const aside = document.querySelector('.site__aside');
             const burger = document.querySelector('.nav__burger');
-            if(!nav || !burger) return;
-            burger.addEventListener('click', function(){
-                const open = nav.classList.toggle('nav--open');
-                burger.setAttribute('aria-expanded', String(open));
+
+            // 1. DROPDOWNS (Notificação & Cart)
+            const btnNotif = document.getElementById('btnNotif');
+            const dropNotif = document.getElementById('dropNotif');
+            const btnCart = document.getElementById('btnCart');
+            const dropCart = document.getElementById('dropCart');
+
+            function toggleDrop(btn, drop) {
+                if(!btn) return;
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    // Fechar outros se estiverem abertos
+                    if(drop !== dropNotif) dropNotif.classList.remove('show');
+                    if(drop !== dropCart) dropCart.classList.remove('show');
+                    
+                    drop.classList.toggle('show');
+                });
+                // Impedir que clique dentro feche
+                drop.addEventListener('click', (e) => e.stopPropagation());
+            }
+
+            toggleDrop(btnNotif, dropNotif);
+            toggleDrop(btnCart, dropCart);
+
+            // Clicar fora fecha dropdowns
+            window.addEventListener('click', () => {
+                if(dropNotif) dropNotif.classList.remove('show');
+                if(dropCart) dropCart.classList.remove('show');
             });
-        })();
+
+            // 2. MOBILE NAV & ASIDE
+            if (burger) {
+                burger.addEventListener('click', () => {
+                    navActions.classList.toggle('nav--open');
+                    // Se abriu o menu, escurece o fundo
+                    if(navActions.classList.contains('nav--open')) overlay.classList.add('active');
+                    else overlay.classList.remove('active');
+                });
+            }
+
+            const openAsideBtn = document.getElementById('openAsideBtn');
+            const closeAsideBtn = document.getElementById('closeAsideBtn');
+            if (openAsideBtn) {
+                openAsideBtn.addEventListener('click', () => {
+                    aside.classList.add('aside--open');
+                    overlay.classList.add('active');
+                });
+            }
+            if (closeAsideBtn) {
+                closeAsideBtn.addEventListener('click', () => {
+                    aside.classList.remove('aside--open');
+                    overlay.classList.remove('active');
+                });
+            }
+
+            // Clicar no Overlay fecha tudo (Menus laterais)
+            overlay.addEventListener('click', () => {
+                if(navActions) navActions.classList.remove('nav--open');
+                if(aside) aside.classList.remove('aside--open');
+                overlay.classList.remove('active');
+            });
+        });
     </script>
 </body>
 </html>

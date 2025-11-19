@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Detalhes do Produto: Tênis Runner Pro</title>
+    <link rel="stylesheet" href="styles.css"> 
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    
+    <style>
+        /* Layout da Página de Produto */
+        .product-page-container {
+            display: flex;
+            flex-direction: column; /* Pilha em telas pequenas */
+            gap: 30px;
+            padding-top: 20px;
+        }
+
+        /* Breadcrumbs */
+        .breadcrumbs {
+            font-size: 0.9rem;
+            color: var(--muted);
+            margin-bottom: var(--gap);
+        }
+        .breadcrumbs a {
+            color: var(--muted);
+            text-decoration: none;
+        }
+        .breadcrumbs strong {
+            color: var(--stone-900);
+            font-weight: 500;
+        }
+
+        /* Galeria e Detalhes */
+        .product-gallery, .product-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        /* Galeria de Imagens */
+        .main-image-wrapper {
+            background: var(--stone-100); /* Fundo claro para a imagem */
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 10px;
+            text-align: center;
+            padding: 20px;
+        }
+        .main-image {
+            max-width: 100%;
+            height: auto;
+            max-height: 400px;
+            display: block;
+            margin: 0 auto;
+            object-fit: contain;
+        }
+        .thumbnails {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        .thumbnail {
+            width: 60px;
+            height: 60px;
+            background: var(--stone-200);
+            border-radius: 8px;
+            cursor: pointer;
+            padding: 5px;
+            border: 2px solid transparent;
+            opacity: 0.7;
+            transition: border-color 0.2s, opacity 0.2s;
+        }
+        .thumbnail:hover, .thumbnail.active {
+            border-color: var(--accent);
+            opacity: 1;
+        }
+        .thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            border-radius: 4px;
+        }
+
+        /* Detalhes do Produto */
+        .product-brand {
+            font-size: 1rem;
+            color: var(--muted);
+            margin-bottom: 0;
+            font-weight: 400;
+        }
+        .product-title {
+            font-size: 2rem;
+            margin: 8px 0 16px;
+            font-weight: 700;
+        }
+        .product-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 20px;
+        }
+        .product-description {
+            margin-bottom: 20px;
+            line-height: 1.5;
+            color: var(--stone-700);
+            font-weight: 300;
+        }
+        .product-options label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--stone-800);
+        }
+        .option-selector {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .option-btn {
+            padding: 8px 15px;
+            border: 1px solid var(--stone-300);
+            border-radius: 6px;
+            background: var(--bg);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 400;
+            color: var(--stone-700);
+            font-family: inherit; /* Garante que usa Fredoka */
+        }
+        .option-btn:hover {
+            border-color: var(--stone-500);
+        }
+        .option-btn.selected {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--stone-900); /* Texto escuro contra o acento claro */
+            font-weight: 600;
+        }
+
+        .add-to-cart-btn {
+            background: var(--accent);
+            color: var(--stone-900);
+            border: none;
+            padding: 12px 20px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            max-width: 400px; /* Limite em telas grandes */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: background 0.2s, transform 0.1s;
+        }
+        .add-to-cart-btn:hover {
+            background: #aaff00; /* Ligeiramente diferente do original */
+        }
+        .add-to-cart-btn:active {
+            transform: scale(0.99);
+        }
+
+        /* Avaliações */
+        .product-rating {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .stars {
+            color: gold;
+        }
+        .rating-count {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+        
+        /* Ajuste para o botão de adicionar ao carrinho do produto relacionado (para ser absoluto dentro do .product) */
+        .product {
+            position: relative; /* Necessário para posicionar o botão absolutamente */
+        }
+        .product__btn {
+             position: absolute; 
+             right: 8px; 
+             bottom: 8px; 
+             width: 36px; 
+             height: 36px; 
+             border-radius: 50%; 
+             background: var(--accent); 
+             color: var(--stone-900); 
+             border: none; 
+             font-size: 16px;
+             display: inline-flex;
+             align-items: center;
+             justify-content: center;
+             cursor: pointer;
+             transition: transform 0.1s;
+        }
+        .product__btn:active {
+            transform: scale(0.9);
+        }
+
+        /* Desktop Layout Override */
+        @media (min-width: 900px) {
+            .product-page-container {
+                flex-direction: row; 
+                align-items: flex-start;
+            }
+            .product-gallery {
+                flex: 1 1 50%;
+                max-width: 50%;
+            }
+            .product-details {
+                flex: 1 1 50%;
+                padding-left: 30px;
+            }
+            .add-to-cart-btn {
+                max-width: 300px; 
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="site">
+        <header class="site__header" role="banner">
+            <nav class="nav" role="navigation" aria-label="Main navigation">
+                <div class="nav__left">
+                    <a href="/" class="logo" aria-label="Shop home">
+                        <img class="logo__img" src="./assets/img/logo.jpg" alt="ShopLogo">
+                    </a>
+                </div>
+
+                <button class="nav__burger" aria-label="Toggle menu" aria-expanded="false">
+                    <span class="burger__bar"></span>
+                    <span class="burger__bar"></span>
+                    <span class="burger__bar"></span>
+                </button>
+
+                <div class="nav__center">
+                    <div class="search" style="flex:1; min-width:0; width:100%;">
+                        <input type="search" id="searchInput" name="q" placeholder="Pesquisar produtos (ex: Tênis, Camiseta)..." autocomplete="off" class="search__input">
+                         <button type="submit" class="search__btn" aria-label="Pesquisar">
+                            <i class="bi bi-search" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+                 
+                <div class="nav__actions">
+                    <ul class="nav__links">
+                        <li><a href="#" class="nav__link">Home</a></li>
+                        <li><a href="#" class="nav__link"><strong>Products</strong></a></li>
+                        <li><a href="#" class="nav__link">About</a></li>
+                        <li><a href="#" class="nav__link">Contact</a></li>
+                    </ul>
+
+                    <div class="nav__icons">
+                        <button class="icon btn--notif" aria-label="Notifications">
+                            <span class="icon__emoji"><i class="bi bi-bell"></i></span>
+                            <span class="badge">3</span>
+                        </button>
+
+                        <button class="icon btn--cart" aria-label="Cart">
+                            <span class="icon__emoji"><i class="bi bi-cart3"></i></span>
+                            <span class="badge">2</span>
+                        </button>
+                        
+                         <button class="theme-toggle" aria-label="Toggle dark mode">
+                            <i class="bi bi-sun" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+            </nav>
+        </header>
+        
+        <main class="site__main" role="main">
+            <div class="breadcrumbs">
+                <a href="/">Home</a> / <a href="#">Calçados</a> / <strong>Tênis Runner Pro</strong>
+            </div>
+
+            <div class="product-page-container">
+                <div class="product-gallery">
+                    <div class="main-image-wrapper">
+                        <img id="mainProductImage" class="main-image" src="./assets/img/tenis preto.png" alt="Tênis Runner Pro Preto">
+                    </div>
+                    <div class="thumbnails">
+                        <div class="thumbnail active" data-image="./assets/img/tenis preto.png">
+                            <img src="./assets/img/tenis preto.png" alt="Visual 1">
+                        </div>
+                        <div class="thumbnail" data-image="./assets/img/tenis branco.png">
+                            <img src="./assets/img/tenis branco.png" alt="Visual 2">
+                        </div>
+                        <div class="thumbnail" data-image="./assets/img/tenis azul.png">
+                            <img src="./assets/img/tenis azul.png" alt="Visual 3">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="product-details">
+                    <h2 class="product-brand">Marca Esportiva Pro</h2>
+                    <h1 class="product-title">Tênis Runner Pro - Edição Limitada</h1>
+                    
+                    <div class="product-rating">
+                        <span class="stars" aria-label="4.5 de 5 estrelas">
+                            <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-half"></i>
+                        </span>
+                        <span class="rating-count">(150 Avaliações)</span>
+                    </div>
+
+                    <p class="product-price">R$ 299,90</p>
+
+                    <p class="product-description">
+                        O Tênis Runner Pro é construído para a **velocidade e conforto**. Com tecnologia de amortecimento responsivo e cabedal em malha respirável, ele é ideal tanto para corridas longas quanto para o uso casual. Edição limitada em cor exclusiva.
+                    </p>
+                    
+                    <div class="product-options">
+                        <label for="color-select">Cor:</label>
+                        <div id="color-select" class="option-selector">
+                            <button class="option-btn selected">Preto</button>
+                            <button class="option-btn">Branco</button>
+                            <button class="option-btn">Azul Marinho</button>
+                        </div>
+                    </div>
+
+                    <div class="product-options">
+                        <label for="size-select">Tamanho (BR):</label>
+                        <div id="size-select" class="option-selector">
+                            <button class="option-btn">38</button>
+                            <button class="option-btn">39</button>
+                            <button class="option-btn selected">40</button>
+                            <button class="option-btn">41</button>
+                            <button class="option-btn">42</button>
+                        </div>
+                    </div>
+
+                    <button class="add-to-cart-btn" aria-label="Adicionar Tênis Runner Pro ao carrinho">
+                        <i class="bi bi-cart3" aria-hidden="true"></i>
+                        Adicionar ao Carrinho
+                    </button>
+                </div>
+            </div>
+
+            <section style="margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--stone-200);">
+                <h2 style="font-size: 1.5rem; margin-bottom: var(--gap); font-weight: 600;">Produtos Relacionados</h2>
+                <div class="products">
+                    <article class="product">
+                        <div class="product__media">👟</div>
+                        <h3 class="product__title">Meia Performance</h3>
+                        <p class="product__price">$19.00</p>
+                        <button class="product__btn" aria-label="Adicionar Meia Performance ao carrinho" title="Adicionar ao carrinho">
+                            <i class="bi bi-cart3" aria-hidden="true"></i>
+                        </button>
+                    </article>
+                    <article class="product">
+                        <div class="product__media">👕</div>
+                        <h3 class="product__title">Camiseta Dry-Fit</h3>
+                        <p class="product__price">$59.00</p>
+                        <button class="product__btn" aria-label="Adicionar Camiseta Dry-Fit ao carrinho" title="Adicionar ao carrinho">
+                            <i class="bi bi-cart3" aria-hidden="true"></i>
+                        </button>
+                    </article>
+                    <article class="product">
+                        <div class="product__media">🧘</div>
+                        <h3 class="product__title">Tapete de Yoga</h3>
+                        <p class="product__price">$85.00</p>
+                        <button class="product__btn" aria-label="Adicionar Tapete de Yoga ao carrinho" title="Adicionar ao carrinho">
+                            <i class="bi bi-cart3" aria-hidden="true"></i>
+                        </button>
+                    </article>
+                     <article class="product">
+                        <div class="product__media">💧</div>
+                        <h3 class="product__title">Garrafa Térmica</h3>
+                        <p class="product__price">$45.00</p>
+                        <button class="product__btn" aria-label="Adicionar Garrafa Térmica ao carrinho" title="Adicionar ao carrinho">
+                            <i class="bi bi-cart3" aria-hidden="true"></i>
+                        </button>
+                    </article>
+                </div>
+            </section>
+        </main>
+
+        <button class="fab" aria-label="Open chat" title="Chat with us" style="position: fixed; right: 20px; bottom: 20px; width: 56px; height: 56px; border-radius: 50%; background: var(--accent); color: var(--stone-900); border: 0; box-shadow: 0 6px 18px rgba(0,0,0,0.18); display: inline-flex; align-items: center; justify-content: center; z-index: 1200; cursor: pointer; font-size: 20px;">
+            <i class="bi bi-chat-dots" aria-hidden="true"></i>
+        </button>
+
+        <footer class="site__footer" role="contentinfo">
+            <p>&copy; <span id="year"></span> My E-commerce — All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script>
+        // small enhancement: set current year
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // JS para troca de imagem da galeria
+        document.addEventListener('DOMContentLoaded', () => {
+            const mainImage = document.getElementById('mainProductImage');
+            const thumbnails = document.querySelectorAll('.thumbnail');
+
+            thumbnails.forEach(thumbnail => {
+                thumbnail.addEventListener('click', () => {
+                    thumbnails.forEach(t => t.classList.remove('active'));
+                    const newImageSrc = thumbnail.getAttribute('data-image');
+                    mainImage.src = newImageSrc;
+                    thumbnail.classList.add('active');
+                });
+            });
+            
+            // Lógica para selecionar opções (cor/tamanho)
+            const optionSelectors = document.querySelectorAll('.option-selector');
+            optionSelectors.forEach(selector => {
+                selector.addEventListener('click', (event) => {
+                    if (event.target.classList.contains('option-btn')) {
+                        selector.querySelectorAll('.option-btn').forEach(btn => btn.classList.remove('selected'));
+                        event.target.classList.add('selected');
+                    }
+                });
+            });
+
+            // Lógica de Toggle do Tema (Dark Mode) - baseada no seu CSS
+            const themeToggle = document.querySelector('.theme-toggle');
+            if (themeToggle) {
+                themeToggle.addEventListener('click', () => {
+                    const body = document.body;
+                    body.classList.toggle('dark');
+                    const isDark = body.classList.contains('dark');
+                    themeToggle.querySelector('i').className = isDark ? 'bi bi-moon-fill' : 'bi bi-sun';
+                });
+            }
+        });
+
+        // burger toggle for mobile
+        (function(){
+            const nav = document.querySelector('.nav');
+            const burger = document.querySelector('.nav__burger');
+            if(!nav || !burger) return;
+            burger.addEventListener('click', function(){
+                const open = nav.classList.toggle('nav--open');
+                burger.setAttribute('aria-expanded', String(open));
+            });
+        })();
+    </script>
+</body>
+</html>
